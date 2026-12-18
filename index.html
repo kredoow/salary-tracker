@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070D1A">
+  <meta name="description" content="ФинТрекер — личный учёт доходов и расходов. Работает офлайн, данные хранятся только в вашем браузере.">
+  <title>ФинТрекер — учёт доходов и расходов</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070D1A'/%3E%3Ctext x='32' y='40' font-size='36' text-anchor='middle'%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- background layers -->
+  <div class="bg-aurora" aria-hidden="true">
+    <span class="aurora aurora-a"></span>
+    <span class="aurora aurora-b"></span>
+    <span class="aurora aurora-c"></span>
+  </div>
+  <div class="bg-grain" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10B981"/>
+                <stop offset="55%" stop-color="#14B8A6"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="32" height="32" rx="10" fill="url(#logoG)"/>
+            <rect x="1" y="1" width="32" height="32" rx="10" stroke="rgba(255,255,255,0.25)"/>
+            <path d="M13 10.5h6.2c2.8 0 4.8 1.5 4.8 4 0 1.7-.9 3-2.4 3.6 1.9.5 3.1 1.9 3.1 4 0 2.9-2.2 4.9-5.4 4.9H13V10.5zm2.4 2.1v4.6h3.5c1.5 0 2.6-.9 2.6-2.3s-1-2.3-2.6-2.3h-3.5zm0 6.7v5.6h3.8c1.8 0 3-1.1 3-2.8s-1.2-2.8-3-2.8h-3.8z" fill="#fff" fill-opacity="0.96"/>
+            <path d="M11.2 14.2h2.2M11.2 17.2h2.2M11.2 20.2h2.2" stroke="rgba(255,255,255,0.7)" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">ФинТрекер</span>
+          <span class="brand-tag">личный учёт финансов</span>
+        </div>
+      </div>
+
+      <nav class="page-nav" id="pageNav" aria-label="Разделы приложения">
+        <p class="nav-group-label" aria-hidden="true">Рабочая область</p>
+        <button type="button" class="page-tab active" data-page="home" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+          <span>Главная</span>
+        </button>
+        <button type="button" class="page-tab" data-page="transactions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+          <span>Транзакции</span>
+        </button>
+        <p class="nav-group-label" aria-hidden="true">Аналитика</p>
+        <button type="button" class="page-tab" data-page="analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/></svg>
+          <span>Аналитика</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-profile">
+        <span class="avatar" aria-hidden="true">ФТ</span>
+        <div class="sidebar-meta">
+          <strong>Мой кошелёк</strong>
+          <span>Данные в браузере</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+    <!-- Header -->
+    <header class="site-header" id="siteHeader">
+      <div class="header-inner">
+        <div class="page-heading">
+          <p class="page-kicker" id="pageKicker">Обзор</p>
+          <h1 class="page-title" id="pageTitle">Главная</h1>
+          <p class="page-subtitle" id="pageSubtitle">Краткая картина ваших финансов за выбранный период</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-ghost" id="exportBtn" aria-label="Экспорт данных" title="Экспорт">
+            <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 19h14"/></svg>
+            <span class="btn-label">Экспорт</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="importBtn" aria-label="Импорт данных" title="Импорт">
+            <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="m7 13 5-5 5 5"/><path d="M5 5h14"/></svg>
+            <span class="btn-label">Импорт</span>
+          </button>
+          <input type="file" id="importFile" accept=".json,application/json" class="visually-hidden" tabindex="-1" aria-hidden="true">
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Banners -->
+      <div class="banners">
+        <div class="banner banner-demo" id="demoBanner" role="status" aria-live="polite">
+          <div class="banner-icon" aria-hidden="true">✨</div>
+          <div class="banner-body">
+            <p class="banner-text">Это демо-данные для знакомства. Добавьте свои операции или очистите примеры.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost banner-action" id="clearDemoBtn">Очистить демо</button>
+        </div>
+        <div class="banner banner-warn" id="storageBanner" role="alert">
+          <div class="banner-icon" aria-hidden="true">⚠️</div>
+          <div class="banner-body">
+            <p class="banner-text">Браузер блокирует сохранение — данные исчезнут после закрытия вкладки.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Period panel -->
+      <section class="period-panel" aria-label="Период">
+        <div class="period-nav">
+          <button type="button" class="btn btn-icon" id="prevMonth" aria-label="Предыдущий месяц">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="period-label-wrap">
+            <p class="period-eyebrow">Период</p>
+            <h2 class="period-label" id="periodLabel">Декабрь 2026</h2>
+          </div>
+          <button type="button" class="btn btn-icon" id="nextMonth" aria-label="Следующий месяц">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="period-actions">
+          <button type="button" class="btn btn-pill" id="allTimeBtn" aria-pressed="false">Весь период</button>
+          <button type="button" class="btn btn-pill btn-pill-muted" id="todayBtn">Сегодня</button>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <section class="summary" aria-label="Сводка" data-page-panel="home">
+        <article class="summary-card summary-card-income">
+          <div class="summary-card-top">
+            <span class="summary-label">Доходы</span>
+            <span class="summary-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </span>
+          </div>
+          <p class="summary-value income" id="sumIncome">0,00 ₽</p>
+          <p class="summary-sub" id="incomeSub"><span class="sub-ops">0 операций</span><span class="delta-chip" id="incomeDelta"></span></p>
+        </article>
+        <article class="summary-card summary-card-expense">
+          <div class="summary-card-top">
+            <span class="summary-label">Расходы</span>
+            <span class="summary-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </span>
+          </div>
+          <p class="summary-value expense" id="sumExpense">0,00 ₽</p>
+          <p class="summary-sub" id="expenseSub"><span class="sub-ops">0 операций</span><span class="delta-chip" id="expenseDelta"></span></p>
+        </article>
+        <article class="summary-card summary-card-balance" id="balanceCard">
+          <div class="summary-card-top">
+            <span class="summary-label">Баланс</span>
+            <span class="summary-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M3 12h18"/><path d="M3 17h18"/></svg>
+            </span>
+          </div>
+          <p class="summary-value balance" id="sumBalance">0,00 ₽</p>
+          <p class="summary-sub" id="balanceSub">Норма сбережений: —</p>
+        </article>
+      </section>
+
+      <!-- Home page overview -->
+      <section class="home-overview" id="homeOverview" aria-label="Обзор" data-page-panel="home">
+        <article class="card chart-card">
+          <div class="chart-head">
+            <div>
+              <p class="card-eyebrow">Динамика</p>
+              <h2 class="card-title">Доходы и расходы</h2>
+            </div>
+            <div class="chart-legend" aria-hidden="true">
+              <span><i class="dot income"></i>Доходы</span>
+              <span><i class="dot expense"></i>Расходы</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="homeChart" viewBox="0 0 720 240" preserveAspectRatio="none" role="img" aria-label="График доходов и расходов по месяцам"></svg>
+          </div>
+          <div class="chart-axis" id="chartAxis" aria-hidden="true"></div>
+        </article>
+
+        <article class="card home-panel">
+          <div class="home-panel-head">
+            <div>
+              <p class="card-eyebrow">Быстрый старт</p>
+              <h2 class="card-title">Управляйте финансами</h2>
+            </div>
+          </div>
+          <p class="home-panel-text">Добавьте операции, просмотрите историю с фильтрами или изучите структуру доходов и расходов по категориям.</p>
+          <div class="home-actions">
+            <button type="button" class="btn btn-primary" data-go-page="transactions" data-focus-amount>
+              <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Добавить операцию</span>
+            </button>
+            <button type="button" class="btn btn-ghost" data-go-page="analytics">
+              <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              <span>Открыть аналитику</span>
+            </button>
+          </div>
+          <div class="home-mini-stats">
+            <div class="mini-stat-line"><span>Средний доход</span><strong class="income" id="avgIncome">—</strong></div>
+            <div class="mini-stat-line"><span>Средний расход</span><strong class="expense" id="avgExpense">—</strong></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Transaction page: form + list + filters -->
+      <div class="main-grid page-section" data-page-panel="transactions" hidden>
+        <aside class="form-aside">
+          <section class="card form-card" id="formCard">
+            <div class="card-head">
+              <div>
+                <p class="card-eyebrow">Операция</p>
+                <h2 class="card-title" id="formTitle">Новая операция</h2>
+              </div>
+              <div class="form-mode-badge" id="formModeBadge" aria-hidden="true">добавление</div>
+            </div>
+
+            <form id="txForm" class="tx-form" novalidate>
+              <div class="field">
+                <span class="field-label" id="typeLabel">Тип</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="typeLabel">
+                  <button type="button" class="seg-btn active" id="typeExpenseBtn" data-type="expense" aria-pressed="true">
+                    <span class="seg-dot seg-dot-expense" aria-hidden="true"></span>Расход
+                  </button>
+                  <button type="button" class="seg-btn" id="typeIncomeBtn" data-type="income" aria-pressed="false">
+                    <span class="seg-dot seg-dot-income" aria-hidden="true"></span>Доход
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="amount">Сумма, ₽ <span class="req" aria-hidden="true">*</span></label>
+                <div class="input-wrap input-wrap-amount">
+                  <span class="input-prefix" aria-hidden="true">₽</span>
+                  <input type="text" id="amount" class="input" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="amountError" aria-invalid="false" required>
+                </div>
+                <p class="field-error" id="amountError" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="category">Категория <span class="req" aria-hidden="true">*</span></label>
+                <div class="select-wrap">
+                  <select id="category" class="input input-select" aria-describedby="categoryError" aria-invalid="false" required>
+                    <option value="" disabled selected>Выберите категорию</option>
+                  </select>
+                  <span class="select-caret" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+                <p class="field-error" id="categoryError" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="date">Дата <span class="req" aria-hidden="true">*</span></label>
+                <input type="date" id="date" class="input" aria-describedby="dateError" aria-invalid="false" required>
+                <p class="field-error" id="dateError" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <div class="field-label-row">
+                  <label class="field-label" for="comment">Комментарий</label>
+                  <span class="char-count" id="commentCount">0/200</span>
+                </div>
+                <input type="text" id="comment" class="input" maxlength="200" placeholder="Например: продукты на неделю" autocomplete="off">
+                <p class="field-hint">Необязательно. До 200 символов.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                  <span class="btn-glow" aria-hidden="true"></span>
+                  <span class="btn-text">Добавить</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="cancelEditBtn" hidden>Отмена</button>
+              </div>
+            </form>
+          </section>
+        </aside>
+
+        <section class="list-section" aria-label="Операции">
+          <div class="card filters-card">
+            <div class="filters-top">
+              <div>
+                <p class="card-eyebrow">История</p>
+                <h2 class="card-title">Операции</h2>
+              </div>
+              <div class="shown-count" id="shownCountWrap">Показано: <span id="shownCount">0</span></div>
+            </div>
+
+            <div class="filters-bar">
+              <div class="filter-group filter-type-group">
+                <span class="filter-label">Тип</span>
+                <div class="segmented segmented-sm" id="filterType" role="radiogroup" aria-label="Фильтр по типу">
+                  <button type="button" class="seg-btn active" data-filter-type="all" aria-pressed="true">Все</button>
+                  <button type="button" class="seg-btn" data-filter-type="income" aria-pressed="false">Доходы</button>
+                  <button type="button" class="seg-btn" data-filter-type="expense" aria-pressed="false">Расходы</button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="filterCategory">Категория</label>
+                <div class="select-wrap select-wrap-sm">
+                  <select id="filterCategory" class="input input-select input-sm">
+                    <option value="all">Все категории</option>
+                  </select>
+                  <span class="select-caret" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+              </div>
+
+              <div class="filter-group filter-search-group">
+                <label class="filter-label" for="searchInput">Поиск</label>
+                <div class="input-wrap input-wrap-search">
+                  <span class="input-prefix" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  </span>
+                  <input type="text" id="searchInput" class="input input-sm" placeholder="Комментарий или категория" autocomplete="off">
+                  <button type="button" class="input-clear" id="searchClear" aria-label="Очистить поиск" title="Очистить">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="sortSelect">Сортировка</label>
+                <div class="select-wrap select-wrap-sm">
+                  <select id="sortSelect" class="input input-select input-sm">
+                    <option value="date_desc">Сначала новые</option>
+                    <option value="date_asc">Сначала старые</option>
+                    <option value="amount_desc">Сумма: по убыванию</option>
+                    <option value="amount_asc">Сумма: по возрастанию</option>
+                  </select>
+                  <span class="select-caret" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card list-card">
+            <div class="list-head">
+              <label class="select-all-label">
+                <input type="checkbox" id="selectAllVisible" class="chk">
+                <span class="chk-box" aria-hidden="true"></span>
+                <span class="select-all-text">Выделить видимые</span>
+              </label>
+              <div class="list-head-meta" id="listMeta"></div>
+            </div>
+
+            <div class="tx-list" id="txList" aria-label="Список операций" aria-live="off">
+              <!-- rendered by JS -->
+            </div>
+
+            <div class="empty-state" id="emptyState" hidden>
+              <div class="empty-illust" aria-hidden="true">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="eg1" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.9"/>
+                      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.9"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="52" fill="rgba(16,185,129,0.06)" stroke="rgba(148,178,255,0.18)" stroke-width="1.5"/>
+                  <circle cx="60" cy="60" r="38" fill="rgba(16,185,129,0.05)" stroke="rgba(148,178,255,0.12)"/>
+                  <path d="M42 74c0-8 6-12 18-12s18 4 18 12" stroke="rgba(148,178,255,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+                  <ellipse cx="60" cy="52" rx="18" ry="18" fill="url(#eg1)" fill-opacity="0.18" stroke="url(#eg1)" stroke-width="1.5"/>
+                  <path d="M60 43v18M53 48h10.5a3.5 3.5 0 0 1 0 7H53m0 0h11a3.5 3.5 0 0 1 0 7H53m0-14v14m4-16v2m0 14v2" stroke="#A7F3D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M82 36l4 4 8-10" stroke="#34D399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="30" cy="38" r="3" fill="#38BDF8" fill-opacity="0.5"/>
+                  <circle cx="86" cy="78" r="2" fill="#E879F9" fill-opacity="0.5"/>
+                </svg>
+              </div>
+              <h3 class="empty-title" id="emptyTitle">Пока нет операций</h3>
+              <p class="empty-text" id="emptyText">Добавьте первый доход или расход — форма слева.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="emptyAddBtn">Добавить первую</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="emptyResetFiltersBtn" hidden>Сбросить фильтры</button>
+              </div>
+            </div>
+
+            <div class="list-footer">
+              <button type="button" class="btn btn-ghost" id="loadMoreBtn" hidden>Показать ещё 200</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Analytics page -->
+      <section class="analytics-stats page-section" data-page-panel="analytics" aria-label="Показатели аналитики" hidden>
+        <article class="card mini-stat">
+          <span class="mini-stat-label">Доходы</span>
+          <strong class="mini-stat-value income" id="analyticsIncome">0,00 ₽</strong>
+          <span class="mini-stat-note" id="analyticsIncomeCount">0 операций</span>
+        </article>
+        <article class="card mini-stat">
+          <span class="mini-stat-label">Расходы</span>
+          <strong class="mini-stat-value expense" id="analyticsExpense">0,00 ₽</strong>
+          <span class="mini-stat-note" id="analyticsExpenseCount">0 операций</span>
+        </article>
+        <article class="card mini-stat">
+          <span class="mini-stat-label">Баланс</span>
+          <strong class="mini-stat-value balance" id="analyticsBalance">0,00 ₽</strong>
+          <span class="mini-stat-note" id="analyticsBalanceNote">за период</span>
+        </article>
+      </section>
+
+      <section class="card analytics-card page-section" data-page-panel="analytics" aria-label="Аналитика" hidden>
+        <div class="analytics-head">
+          <div>
+            <p class="card-eyebrow">Аналитика</p>
+            <h2 class="card-title" id="breakdownTitle">Структура расходов</h2>
+          </div>
+          <div class="segmented segmented-sm" id="breakdownToggle" role="radiogroup" aria-label="Тип аналитики">
+            <button type="button" class="seg-btn active" data-breakdown="expense" aria-pressed="true">Расходы</button>
+            <button type="button" class="seg-btn" data-breakdown="income" aria-pressed="false">Доходы</button>
+          </div>
+        </div>
+
+        <div class="analytics-body">
+          <div class="donut-wrap">
+            <div class="donut" id="donut" aria-hidden="true">
+              <div class="donut-hole">
+                <span class="donut-total" id="donutTotal">0,00 ₽</span>
+                <span class="donut-caption">всего</span>
+              </div>
+            </div>
+          </div>
+          <div class="breakdown-list" id="breakdownList">
+            <!-- rendered by JS -->
+          </div>
+          <div class="breakdown-empty" id="breakdownEmpty" hidden>
+            <div class="breakdown-empty-ring" aria-hidden="true"></div>
+            <p class="breakdown-empty-title">Нет данных за период</p>
+            <p class="breakdown-empty-text">Когда появятся операции, здесь отобразится структура по категориям.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <p class="footer-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px; margin-right:6px; flex-shrink:0;"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+          <span>Данные хранятся только в вашем браузере. Ничего не отправляется в сеть.</span>
+        </p>
+        <button type="button" class="btn btn-link-danger" id="resetAllBtn">Очистить все данные</button>
+      </footer>
+    </main>
+    </div>
+  </div>
+
+  <!-- Bulk bar -->
+  <div class="bulk-bar" id="bulkBar" role="region" aria-label="Массовые действия" aria-hidden="true">
+    <div class="bulk-bar-inner">
+      <span class="bulk-count">Выбрано: <strong id="bulkCount">0</strong></span>
+      <div class="bulk-actions">
+        <button type="button" class="btn btn-danger btn-sm" id="bulkDeleteBtn">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Удалить</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="bulkClearBtn">Снять выделение</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modal root -->
+  <div class="modal-root" id="modalRoot" aria-hidden="true"></div>
+
+  <!-- Drawer root -->
+  <div class="drawer-root" id="drawerRoot" aria-hidden="true"></div>
+</body>
+</html>
